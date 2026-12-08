@@ -1,21 +1,38 @@
+const repository = 'https://github.com/Ziyadin23/ScreenCompanion';
+const releases = `${repository}/releases`;
+const stable = 'v0.4.14';
+const windowsBeta = 'v0.5.0-beta.16';
+const fedoraBeta = 'v0.5.0-beta.23';
+const fedoraTag = `fedora-${fedoraBeta}`;
+
 export const product = {
   name: 'ScreenCompanion',
-  repository: 'https://github.com/Ziyadin23/ScreenCompanion',
-  release: {
-    version: '0.4.14',
-    exe: 'https://github.com/Ziyadin23/ScreenCompanion/releases/download/v0.4.14/SC-v0.4.14.exe',
-    zip: 'https://github.com/Ziyadin23/ScreenCompanion/releases/download/v0.4.14/SC-v0.4.14.zip',
-    notes: 'https://github.com/Ziyadin23/ScreenCompanion/releases/tag/v0.4.14',
-    guide: 'https://github.com/Ziyadin23/ScreenCompanion/blob/v0.4.14/docs/USER_GUIDE.md',
-    verification: 'https://github.com/Ziyadin23/ScreenCompanion/blob/v0.4.14/docs/VERIFICATION.md',
+  repository,
+  stable: {
+    version: stable,
+    exe: `${releases}/download/${stable}/SC-${stable}.exe`,
+    zip: `${releases}/download/${stable}/SC-${stable}.zip`,
+    notes: `${releases}/tag/${stable}`,
+    guide: `${repository}/blob/${stable}/docs/USER_GUIDE.md`,
   },
-  beta: {
-    version: '0.5.0-beta.6',
-    installer: 'https://github.com/Ziyadin23/ScreenCompanion/releases/download/v0.5.0-beta.6/SC-Setup-v0.5.0-beta.6.exe',
-    zip: 'https://github.com/Ziyadin23/ScreenCompanion/releases/download/v0.5.0-beta.6/SC-v0.5.0-beta.6.zip',
-    notes: 'https://github.com/Ziyadin23/ScreenCompanion/releases/tag/v0.5.0-beta.6',
-    guide: 'https://github.com/Ziyadin23/ScreenCompanion/blob/v0.5.0-beta.6/docs/USER_GUIDE.md',
+  windowsBeta: {
+    version: windowsBeta,
+    installer: `${releases}/download/${windowsBeta}/SC-Setup-${windowsBeta}.exe`,
+    exe: `${releases}/download/${windowsBeta}/SC-${windowsBeta}.exe`,
+    zip: `${releases}/download/${windowsBeta}/SC-${windowsBeta}.zip`,
+    notes: `${releases}/tag/${windowsBeta}`,
+    guide: `${repository}/blob/${windowsBeta}/docs/USER_GUIDE.md`,
   },
-  issues: 'https://github.com/Ziyadin23/ScreenCompanion/issues',
+  fedoraBeta: {
+    version: fedoraBeta,
+    rpm: `${releases}/download/${fedoraTag}/SC-${fedoraBeta}-x86_64.rpm`,
+    checksums: `${releases}/download/${fedoraTag}/SHA256SUMS.txt`,
+    notes: `${releases}/tag/${fedoraTag}`,
+    guide: `${repository}/blob/e2f72a8595dca132e6d1de73ee1fc6660017e108/docs/USER_GUIDE.md#linux-setup-and-controls`,
+  },
+  issues: `${repository}/issues`,
+  discussions: `${repository}/discussions`,
+  contributing: `${repository}/blob/main/CONTRIBUTING.md`,
+  license: `${repository}/blob/main/LICENSE`,
   providers: ['OpenAI', 'DeepSeek', 'Google Gemini', 'Groq', 'Mistral', 'OpenRouter'],
 } as const;

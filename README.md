@@ -27,7 +27,11 @@ When reviewing visually, check English and Russian at 1440px, 1024px, 768px, 390
 ## Content and releases
 
 - `src/i18n/content.ts` contains matching, typed English and Russian copy. `/` serves English and `/ru/` serves Russian. Language selection uses ordinary links and works without JavaScript.
-- `src/data/product.ts` is the single place for release numbers, EXE/ZIP downloads, release notes, documentation, and provider names. Download buttons currently point to the published **v0.4.14** release. Recheck the project's published release before updating these fields together. Published **v0.5.0-beta.6** installer and portable ZIP downloads are offered separately with versioned setup documentation and verification limits. Linux support in v0.5.0-beta.7 is unpublished; no Linux download is offered. Release status was checked against GitHub on 2026-11-05.
+- `src/data/product.ts` contains the release versions, asset links, documentation and provider names. The [published releases](https://github.com/Ziyadin23/ScreenCompanion/releases) were checked on 2026-12-08; no newer release has been published since 2026-11-29. The unpublished local candidate (0.5.0-beta.25) is intentionally not offered.
+  - **Windows stable v0.4.14** offers a portable EXE and ZIP.
+  - **Windows beta v0.5.0-beta.16** targets Windows 11 x64 and offers a per-user installer, standalone EXE and portable ZIP.
+  - **Fedora beta v0.5.0-beta.23** offers an x86-64 RPM for Fedora 44 on KDE Plasma or Hyprland with Wayland, along with checksums and the Fedora setup guide.
+  - Community links (Discussions, contributing guide, MIT license) also live in `product.ts`.
 - `src/styles/global.css` defines the visual tokens, responsive layout, focus states, and reduced-motion support.
 - `src/components/ProductDemo.astro` and `src/data/demo.ts` provide three localized, deterministic examples. The preview button, Enter, and Ctrl + Alt + Space while focused in the preview cycle the examples. It makes no API calls and works with a static first example when JavaScript is disabled.
 - `src/components/FeaturePreview.astro` shows illustrative answer, question, and panel settings fragments. These are original HTML previews, not screenshots of the shipped application. The example font size, transparency, and provider are illustrative settings, not asserted defaults.

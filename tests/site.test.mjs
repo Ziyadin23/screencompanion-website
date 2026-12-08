@@ -34,10 +34,11 @@ for (const locale of ['en', 'ru']) {
     assert.equal(document.querySelector('meta[property="og:title"]').content, document.title);
     const title = document.querySelector('h1').textContent;
     assert.match(title, locale === 'ru' ? /Вопрос.*Ответ/s : /Answers.*screen/s);
+    assert.match(document.querySelector('.hero-note').textContent, /Windows and Fedora 44|Windows и Fedora 44/);
     assert.match(document.querySelector('.hero-note').textContent, locale === 'ru' ? /API-ключ/ : /API key/);
     assert.equal(document.querySelectorAll('.feature-item').length, 3);
     assert.equal(document.querySelectorAll('.steps > li').length, 3);
-    assert.equal(document.querySelectorAll('.faq-item').length, 8);
+    assert.equal(document.querySelectorAll('.faq-item').length, 9);
   });
 
   test(`${locale}: language links work independently of JavaScript`, async () => {
@@ -91,26 +92,48 @@ for (const locale of ['en', 'ru']) {
     assert.ok((await stat(outputFile(new URL(sharing, url)))).isFile());
   });
 
-  test(`${locale}: published download buttons and ZIP agree on their version`, async () => {
+  test(`${locale}: shared download navigation leads to the published assets for each edition`, async () => {
     const { document } = await loadPage(locale);
-    const exe = document.querySelector('.hero-actions .button').getAttribute('href');
-    const release = exe.match(/\/releases\/download\/(v[\w.-]+)\/SC-\1\.exe$/);
-    assert.ok(release, 'The primary action must download a published executable');
-    const version = release[1];
-    for (const link of document.querySelectorAll('.hero-actions a[href$=".exe"], .download-actions a[href$=".exe"]')) assert.equal(link.getAttribute('href'), exe);
-    assert.equal(document.querySelector('a[href$=".zip"]').getAttribute('href'), exe.replace(/\.exe$/, '.zip'));
-    assert.ok(document.querySelector('.release-version').textContent.includes(version));
-    assert.ok(document.querySelector('.download-actions > p').textContent.includes(version));
-    assert.equal(document.querySelector('.release-link').getAttribute('href'), `https://github.com/Ziyadin23/ScreenCompanion/releases/tag/${version}`);
-    const beta = document.querySelector('.beta-download');
-    const betaVersion = beta.querySelector('h3').textContent.match(/v(0\.5\.0-beta\.6)/)?.[1];
-    assert.ok(betaVersion, 'The published beta must be identified separately from stable');
-    const betaTag = `v${betaVersion}`;
-    const betaRelease = `https://github.com/Ziyadin23/ScreenCompanion/releases`;
-    assert.equal(document.querySelector('.beta-link').getAttribute('href'), `${betaRelease}/tag/${betaTag}`);
-    assert.ok(beta.querySelector(`a[href="${betaRelease}/download/${betaTag}/SC-Setup-${betaTag}.exe"]`));
-    assert.ok(beta.querySelector(`a[href="${betaRelease}/download/${betaTag}/SC-${betaTag}.zip"]`));
-    assert.ok(beta.querySelector(`a[href$="/blob/${betaTag}/docs/USER_GUIDE.md"]`));
+    for (const selector of ['.hero-actions .button', '.header-download', '.mobile-nav-download']) {
+      assert.equal(document.querySelector(selector).getAttribute('href'), '#download');
+    }
+
+    const repository = 'https://github.com/Ziyadin23/ScreenCompanion';
+    const editions = [...document.querySelectorAll('#download .download-release')];
+    const published = [
+      {
+        version: 'v0.4.14',
+        tag: 'v0.4.14',
+        assets: ['SC-v0.4.14.exe', 'SC-v0.4.14.zip'],
+        guide: 'v0.4.14/docs/USER_GUIDE.md',
+      },
+      {
+        version: 'v0.5.0-beta.16',
+        tag: 'v0.5.0-beta.16',
+        assets: ['SC-Setup-v0.5.0-beta.16.exe', 'SC-v0.5.0-beta.16.zip', 'SC-v0.5.0-beta.16.exe'],
+        guide: 'v0.5.0-beta.16/docs/USER_GUIDE.md#setup-and-migration',
+      },
+      {
+        version: 'v0.5.0-beta.23',
+        tag: 'fedora-v0.5.0-beta.23',
+        assets: ['SC-v0.5.0-beta.23-x86_64.rpm', 'SHA256SUMS.txt'],
+        guide: 'e2f72a8595dca132e6d1de73ee1fc6660017e108/docs/USER_GUIDE.md#linux-setup-and-controls',
+      },
+    ];
+    assert.equal(editions.length, published.length);
+    for (const [index, { version, tag, assets, guide }] of published.entries()) {
+      const edition = editions[index];
+      const assetUrls = assets.map(asset => `${repository}/releases/download/${tag}/${asset}`);
+      assert.equal(edition.querySelector('.release-version').textContent, version);
+      assert.equal(edition.querySelector('.button').getAttribute('href'), assetUrls[0]);
+      assert.deepEqual([...edition.querySelectorAll('a')].map(link => link.getAttribute('href')), [
+        ...assetUrls,
+        `${repository}/releases/tag/${tag}`,
+        `${repository}/blob/${guide}`,
+      ]);
+    }
+    assert.match(editions[1].querySelector('p').textContent, /Windows 11 x64/);
+    assert.match(editions[2].querySelector('p').textContent, /Fedora 44 x86-64.*KDE Plasma.*Hyprland.*Wayland/);
   });
 
   test(`${locale}: accessible controls, illustrations, and section names`, async () => {

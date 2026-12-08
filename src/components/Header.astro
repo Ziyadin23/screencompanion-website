@@ -27,15 +27,15 @@ const links = [
     <a href={localPath('en')} lang="en" hreflang="en" aria-label="English" aria-current={locale === 'en' ? 'page' : undefined}>EN</a>
     <a href={localPath('ru')} lang="ru" hreflang="ru" aria-label="Русский" aria-current={locale === 'ru' ? 'page' : undefined}>RU</a>
   </nav>
-  <a class="header-download" href={product.release.exe} aria-label={copy.nav.download}>
-    <span>{copy.hero.download}</span><Icon name="download" size={17} />
+  <a class="header-download" href="#download">
+    <span>{copy.nav.download}</span><Icon name="download" size={17} />
   </a>
   <details class="mobile-menu">
     <summary><span>{copy.nav.menu}</span><span class="menu-lines" aria-hidden="true"></span></summary>
     <nav class="mobile-nav" aria-label={copy.nav.mobile}>
       {links.map(link => <a href={link.href}>{link.label}</a>)}
       <a href={product.repository}>GitHub<Icon name="external" size={17} /></a>
-      <a class="mobile-nav-download" href={product.release.exe}>{copy.hero.download}<Icon name="download" size={18} /></a>
+      <a class="mobile-nav-download" href="#download">{copy.nav.download}<Icon name="download" size={18} /></a>
     </nav>
   </details>
 </header>
