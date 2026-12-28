@@ -1,3 +1,5 @@
+import type { DemoExample } from '../data/demo';
+
 // Progressive enhancement: every section and the first example are readable
 // without JavaScript. Keyboard input never waits for an animation.
 if (typeof window.requestAnimationFrame === 'function') {
@@ -9,8 +11,7 @@ if (typeof window.requestAnimationFrame === 'function') {
 
   const demo = document.querySelector<HTMLElement>('[data-demo]');
   if (demo) {
-    type Example = { name: string; prompt: string; content: string; answer: string; explanation: string };
-    const examples: Example[] = JSON.parse(demo.dataset.examples || '[]');
+    const examples: DemoExample[] = JSON.parse(demo.dataset.examples || '[]');
     const trigger = demo.querySelector<HTMLButtonElement>('[data-demo-trigger]');
     const prompt = demo.querySelector<HTMLElement>('[data-prompt]');
     const question = demo.querySelector<HTMLElement>('[data-question]');
@@ -23,13 +24,18 @@ if (typeof window.requestAnimationFrame === 'function') {
 
     if (trigger && prompt && question && answer && explanation && label && pane && examples.length) {
       trigger.hidden = false;
+      const setText = (element: HTMLElement, text: string, lang?: string) => {
+        element.textContent = text;
+        if (lang) element.lang = lang;
+        else element.removeAttribute('lang');
+      };
       const runExample = () => {
         current = (current + 1) % examples.length;
         const next = examples[current];
         prompt.textContent = next.prompt;
-        question.textContent = next.content;
+        setText(question, next.content, next.contentLang);
         question.classList.toggle('demo-question--code', current === 1);
-        answer.textContent = next.answer;
+        setText(answer, next.answer, next.answerLang);
         answer.classList.toggle('demo-answer--words', current === 2);
         explanation.textContent = next.explanation;
         label.textContent = next.name;
@@ -49,6 +55,23 @@ if (typeof window.requestAnimationFrame === 'function') {
         }
       });
     }
+  }
+
+  for (const block of document.querySelectorAll<HTMLElement>('[data-copy]')) {
+    const trigger = block.querySelector<HTMLButtonElement>('[data-copy-trigger]');
+    const text = block.querySelector<HTMLElement>('[data-copy-text]');
+    const status = block.querySelector<HTMLElement>('[data-copy-status]');
+    if (!trigger || !text || !status || !navigator.clipboard) continue;
+    trigger.hidden = false;
+    trigger.addEventListener('click', async () => {
+      status.textContent = '';
+      try {
+        await navigator.clipboard.writeText(text.textContent ?? '');
+        status.textContent = status.dataset.copied ?? '';
+      } catch {
+        status.textContent = status.dataset.failed ?? '';
+      }
+    });
   }
 
   // Observe individual parts, not whole sections. Nothing starts hidden in CSS;

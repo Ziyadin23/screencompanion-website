@@ -87,3 +87,16 @@ Manrope and Octicons notices remain in `public/manrope-license.txt` and `public/
 The three demo questions, answer wording, example panel font size (18), transparency (90%), color swatches, masked key and OpenAI selection are illustrative content, not asserted application defaults. Keep them as examples or replace them with verified captures before representing these views as exact release screenshots. No testimonials, ratings, customers, press, usage figures or performance claims were invented.
 
 The existing release and product information remains sourced from the project's content and [ScreenCompanion repository](https://github.com/Ziyadin23/ScreenCompanion). Publishing uses the existing GitHub Pages workflow in `.github/workflows/pages.yml`, which verifies both languages before deployment when `main` is updated.
+
+## Update, 28 December 2026
+
+This update replaces some choices described above. The sections above remain as the record of the first upgrade.
+
+- **Real screens.** The three feature previews and the Setup tile now show the released app (v0.5.0-beta.23) with example content. This closes limitation 3 in the critique. The earlier mock-up showed 90% transparency and size 18 text; the app's defaults are 10% and 11 points.
+- **Downloads.** The closing chapter uses the same two columns as the other sections, which closes limitation 1. Each edition shows its release date and download size, and says whether it is the previous C# app or the rebuilt one. Fedora has copyable commands to verify and install the RPM. The Windows beta links to its checksums.
+- **Tablet feature rows.** Text sits together at the top of each row beside a wider screenshot, which closes limitation 2.
+- **Text size.** Type is set in `rem`, so it follows the visitor's browser setting. At 200% text size there is no sideways scrolling from 390px up.
+- **Accessibility.** Example text in another language carries a `lang` attribute, the language links' accessible names include their visible EN and RU labels, and the demo announces its question together with the answer.
+- **Sharing and search.** Each language has a 1200 × 630 link-preview image. The pages include `SoftwareApplication` structured data and preload the fonts they use.
+
+Checks in Chromium covered both languages at 1440, 1024, 768, 390 and 320px, keyboard focus at every stop, JavaScript disabled, 200% text size, and an axe-core audit with no violations. Safari, Firefox, physical devices and screen readers were not tested.

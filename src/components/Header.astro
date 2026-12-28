@@ -2,14 +2,15 @@
 import Icon from './Icon.astro';
 import { content, localPath, type Locale } from '../i18n/content';
 import { product } from '../data/product';
-interface Props { locale: Locale }
-const { locale } = Astro.props;
+// `home` prefixes the section links on pages that don't contain those sections.
+interface Props { locale: Locale; home?: string }
+const { locale, home = '' } = Astro.props;
 const copy = content[locale];
 const icon = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}sc-icon-180.png`;
 const links = [
-  { href: '#features', label: copy.nav.features },
-  { href: '#how-it-works', label: copy.nav.how },
-  { href: '#faq', label: copy.nav.faq },
+  { href: `${home}#features`, label: copy.nav.features },
+  { href: `${home}#how-it-works`, label: copy.nav.how },
+  { href: `${home}#faq`, label: copy.nav.faq },
 ];
 ---
 <header class="site-header" id="top">
@@ -24,10 +25,10 @@ const links = [
     <Icon name="github" size={22} />
   </a>
   <nav class="language-switch" aria-label={copy.nav.language}>
-    <a href={localPath('en')} lang="en" hreflang="en" aria-label="English" aria-current={locale === 'en' ? 'page' : undefined}>EN</a>
-    <a href={localPath('ru')} lang="ru" hreflang="ru" aria-label="Русский" aria-current={locale === 'ru' ? 'page' : undefined}>RU</a>
+    <a href={localPath('en')} lang="en" hreflang="en" aria-label="EN, English" aria-current={!home && locale === 'en' ? 'page' : undefined}>EN</a>
+    <a href={localPath('ru')} lang="ru" hreflang="ru" aria-label="RU, русский" aria-current={!home && locale === 'ru' ? 'page' : undefined}>RU</a>
   </nav>
-  <a class="header-download" href="#download">
+  <a class="header-download" href={`${home}#download`}>
     <span>{copy.nav.download}</span><Icon name="download" size={17} />
   </a>
   <details class="mobile-menu">
@@ -35,7 +36,7 @@ const links = [
     <nav class="mobile-nav" aria-label={copy.nav.mobile}>
       {links.map(link => <a href={link.href}>{link.label}</a>)}
       <a href={product.repository}>GitHub<Icon name="external" size={17} /></a>
-      <a class="mobile-nav-download" href="#download">{copy.nav.download}<Icon name="download" size={18} /></a>
+      <a class="mobile-nav-download" href={`${home}#download`}>{copy.nav.download}<Icon name="download" size={18} /></a>
     </nav>
   </details>
 </header>

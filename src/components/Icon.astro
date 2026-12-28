@@ -1,5 +1,5 @@
 ---
-export type IconName = 'windows' | 'github' | 'download' | 'external' | 'capture' | 'type' | 'sliders' | 'plus' | 'up' | 'check' | 'shield';
+export type IconName = 'windows' | 'github' | 'download' | 'external' | 'capture' | 'type' | 'sliders' | 'plus' | 'up' | 'check' | 'shield' | 'copy';
 interface Props { name: IconName; size?: number; class?: string }
 const { name, size = 24, class: className } = Astro.props;
 ---
@@ -14,5 +14,6 @@ const { name, size = 24, class: className } = Astro.props;
   {name === 'plus' && <path d="M12 5v14M5 12h14" />}
   {name === 'up' && <path d="m5 11 7-7 7 7M12 4v16" />}
   {name === 'check' && <path d="m5 12 4 4L19 6" />}
+  {name === 'copy' && <><path d="M9 9h11v12H9z" /><path d="M15 9V3H4v12h5" /></>}
   {name === 'shield' && <><path d="M12 2 3 6v6c0 5 9 10 9 10s9-5 9-10V6z" /><path d="m8 12 3 3 5-6" /></>}
 </svg>

@@ -13,9 +13,10 @@ interface Copy {
   hero: { title: [string, string]; description: string; download: string; how: string; note: string };
   art: { alt: string; screen: string; prompt: string; answer: string; explanation: string; label: string };
   shortcut: { title: string; description: string; action: string };
-  features: { title: string; description: string; items: { title: string; description: string }[] };
+  features: { title: string; description: string; note: string; items: { title: string; description: string }[] };
+  screens: { answer: string; question: string; settings: string; setup: string };
   providers: { title: string; description: string; note: string };
-  how: { title: string; description: string; windowsGuide: string; fedoraGuide: string; steps: { title: string; description: string }[] };
+  how: { title: string; description: string; windowsGuide: string; fedoraGuide: string; send: { keys: string; result: string }[]; steps: { title: string; description: string }[] };
   privacy: { title: string; description: string; link: string };
   faq: { title: string; description: string; help: string; items: { question: string; answer: string }[] };
   download: {
@@ -29,7 +30,10 @@ interface Copy {
     checksums: string;
     notes: string;
     stableGuide: string;
+    released: string;
+    install: { label: string; copy: string; copied: string; failed: string };
   };
+  notFound: { title: string; description: string; home: string };
   footer: { description: string; issue: string; contribute: string; license: string; madeBy: string; top: string };
 }
 
@@ -45,7 +49,7 @@ const en: Copy = {
     description: 'Ask about what’s on your screen or type your own question. ScreenCompanion shows AI answers in a compact desktop panel.',
     download: 'Get ScreenCompanion',
     how: 'See how it works',
-    note: 'For Windows and Fedora 44. Bring your own API key.',
+    note: 'Free and open source. For Windows and Fedora 44. Bring your own API key.',
   },
   art: {
     alt: 'An illustrated desktop with the equation 2x + 6 = 14 and a small ScreenCompanion panel explaining that x equals 4.',
@@ -58,12 +62,19 @@ const en: Copy = {
   shortcut: { title: 'A question. A shortcut. An answer.', description: 'Capture the question on your active monitor.', action: 'Press' },
   features: {
     title: 'Stay with\nyour screen.',
-    description: 'Stay with what you’re doing. Let your companion take a look.',
+    description: 'Ask without switching windows. The answer opens in a small panel you can keep in view while you work.',
+    note: 'The app’s own screens from {version}, with example content.',
     items: [
       { title: 'Ask what you see', description: 'Use a shortcut on Windows or choose a monitor in Fedora’s screen-sharing dialog. Read and copy the answer in a compact panel.' },
       { title: 'Put it in your own words', description: 'In either beta, press Enter to send just your text. Choose Send with screenshot when you want to include what’s on your screen.' },
-      { title: 'Make yourself at home', description: 'Move and resize the answer panel. Adjust its colors, font size, and transparency. Choose the model and response style that suit you.' },
+      { title: 'Make yourself at home', description: 'Move and resize the panel, and adjust its colors, text size and transparency. Pick an answer mode: one short sentence, numbered steps, a summary, an English translation or your own instruction.' },
     ],
+  },
+  screens: {
+    answer: 'SC’s answer panel, with buttons for capture, question, settings, hide and exit above the answer: “Port 3000 is already in use. Stop the process that’s using it, or start your app on another port.”',
+    question: 'SC’s panel with the typed question “How is RAM different from storage?” next to the Send and Send with screenshot buttons.',
+    settings: 'The Panel page in SC settings, with background transparency at 10%, text size at 11 points and the Dark color theme.',
+    setup: 'The Set up SC window, with OpenAI selected as the API service and an empty field for its API key.',
   },
   providers: {
     title: 'Your model.\nYour choice.',
@@ -75,6 +86,10 @@ const en: Copy = {
     description: 'Set up the Windows or Fedora beta in three steps.',
     windowsGuide: 'Windows beta setup',
     fedoraGuide: 'Fedora setup',
+    send: [
+      { keys: 'Enter', result: 'Sends your text' },
+      { keys: 'Ctrl + Enter', result: 'Adds a screenshot' },
+    ],
     steps: [
       { title: 'Download and open', description: 'Close any running copy of SC. Use the installer or the portable build on Windows. On Fedora, install the RPM with DNF.' },
       { title: 'Connect your provider', description: 'Choose an API service on first launch, enter your key and select Save. On Fedora, unlock your desktop keyring if prompted.' },
@@ -98,6 +113,7 @@ const en: Copy = {
       { question: 'Can other people see the answer panel in a recording?', answer: 'On Windows, capture exclusion depends on the recording or screen-sharing app. One Edge whole-monitor recording omitted the tested Windows beta panels. The tray icon stays visible. Fedora panels can appear in recordings and screen shares.' },
       { question: 'Can I choose how SC processes a screenshot?', answer: 'In Settings → Models & API, the betas offer Thorough to locate and extract a question before answering, and Direct screenshot to send the whole monitor to an image-capable answer model. Stable also offers Balanced, and its Direct mode requires DeepSeek Flash.' },
       { question: 'Is there a Linux version?', answer: 'The Fedora beta is an RPM for Fedora 44 x86-64 with KDE Plasma or Hyprland on Wayland. For Hyprland, set up the matching screen-sharing portal and GNOME Keyring as described in the Fedora setup guide.' },
+      { question: 'Which languages can I use?', answer: 'SC’s menus and settings are in English. You can type a question in another language, and in the Default mode SC asks the model to reply in that language. Translate to English is a separate answer mode.' },
       { question: 'Is SC free and open source?', answer: 'Yes. SC is free to download and its code is available on GitHub under the MIT license. You pay only your provider for API usage. Contributions are welcome: the contributing guide explains how to get started, and issues labelled good first issue are a good place to begin.' },
       { question: 'Where can I get help or report an issue?', answer: 'The setup guides cover model selection and common network problems. If a request fails, use the panel’s diagnostic code and report ID when opening a GitHub issue. Keep API keys and private screen content out of your report.' },
     ],
@@ -107,17 +123,17 @@ const en: Copy = {
     description: 'Choose a build for your system. You’ll need an internet connection and your own API key.',
     stable: {
       title: 'Windows stable',
-      description: 'A portable x64 build with the runtime included. Open the EXE directly or extract it from the ZIP.',
+      description: 'The previous C# app, as a portable x64 build with the runtime included. It takes a screenshot with every question, including the ones you type.',
       button: 'Download stable EXE',
     },
     windowsBeta: {
       title: 'Windows beta',
-      description: 'For Windows 11 x64. The installer runs with standard user permissions. Update installed copies in Settings → Updates and replace portable copies manually. Windows may warn that the EXEs are unsigned.',
+      description: 'The rebuilt app, for Windows 11 x64. It installs without administrator rights and updates from Settings → Updates. Replace portable copies manually. The files are unsigned, so Windows may warn about an unknown publisher.',
       button: 'Download beta installer',
     },
     fedoraBeta: {
       title: 'Fedora beta',
-      description: 'For Fedora 44 x86-64 with KDE Plasma or Hyprland on Wayland. Verify the RPM against the checksum file and follow the Fedora setup guide.',
+      description: 'The rebuilt app, for Fedora 44 x86-64 with KDE Plasma or Hyprland on Wayland. Save the RPM and the checksum file in one folder, then run the commands below from it. On Hyprland, follow the setup guide first.',
       button: 'Download Fedora RPM',
     },
     zip: 'Portable ZIP',
@@ -125,7 +141,10 @@ const en: Copy = {
     checksums: 'SHA-256 checksums',
     notes: 'Release notes',
     stableGuide: 'Stable setup guide',
+    released: 'Released {date}',
+    install: { label: 'Commands to verify and install the RPM', copy: 'Copy commands', copied: 'Commands copied', failed: 'Unable to copy. Select the commands and copy them manually.' },
   },
+  notFound: { title: 'Page not found', description: 'This address doesn’t lead anywhere. The home page has the downloads, setup steps and answers to common questions.', home: 'Go to the home page' },
   footer: { description: 'A little clarity, right where you are.', issue: 'Report an issue', contribute: 'Contribute', license: 'MIT license', madeBy: 'Made by Ziyadin', top: 'Back to top' },
 };
 
@@ -141,7 +160,7 @@ const ru: Copy = {
     description: 'Спросите о том, что видите на экране, или введите свой вопрос. ScreenCompanion покажет ответ ИИ в компактной панели.',
     download: 'Скачать ScreenCompanion',
     how: 'Как это работает',
-    note: 'Для Windows и Fedora 44. Нужен ваш API-ключ.',
+    note: 'Бесплатно и с открытым кодом. Для Windows и Fedora 44. Нужен ваш API-ключ.',
   },
   art: {
     alt: 'Иллюстрация рабочего стола с уравнением 2x + 6 = 14 и небольшой панелью ScreenCompanion, объясняющей, что x равен 4.',
@@ -154,12 +173,19 @@ const ru: Copy = {
   shortcut: { title: 'Вопрос. Сочетание клавиш. Ответ.', description: 'Захватите вопрос на активном мониторе.', action: 'Нажмите' },
   features: {
     title: 'Оставайтесь\nв своём деле.',
-    description: 'Оставайтесь в своём деле. Помощник взглянет на экран вместе с вами.',
+    description: 'Спрашивайте, не переключая окна. Ответ появится в небольшой панели, которую удобно держать на виду во время работы.',
+    note: 'Настоящие экраны приложения из {version} с примерами содержимого.',
     items: [
       { title: 'Спросите о том, что видите', description: 'В Windows нажмите сочетание клавиш, а в Fedora выберите монитор в окне демонстрации экрана. Ответ можно прочитать и скопировать из компактной панели.' },
       { title: 'Задайте вопрос по-своему', description: 'В обеих бета-версиях Enter отправляет только текст. Если нужно добавить снимок экрана, выберите Send with screenshot.' },
-      { title: 'Настройте под себя', description: 'Перемещайте панель ответов и меняйте её размер. Настраивайте цвета, шрифт и прозрачность. Выбирайте удобную модель и стиль ответа.' },
+      { title: 'Настройте под себя', description: 'Перемещайте панель, меняйте её размер, цвета, размер текста и прозрачность. Выберите режим ответа: одно короткое предложение, шаги по порядку, краткое содержание, перевод на английский или своя инструкция.' },
     ],
+  },
+  screens: {
+    answer: 'Панель ответов SC. Сверху кнопки захвата, вопроса, настроек, скрытия и выхода, под ними ответ: «Порт 3000 уже занят. Завершите процесс, который его использует, или запустите приложение на другом порту».',
+    question: 'Панель SC с введённым вопросом «Чем RAM отличается от SSD?» и кнопками Send и Send with screenshot.',
+    settings: 'Раздел Panel в настройках SC: прозрачность фона 10%, размер текста 11 пунктов, тёмная цветовая тема.',
+    setup: 'Окно Set up SC: выбран сервис OpenAI, под ним пустое поле для API-ключа.',
   },
   providers: {
     title: 'Ваша модель.\nВаш выбор.',
@@ -171,6 +197,10 @@ const ru: Copy = {
     description: 'Настройте бета-версию для Windows или Fedora в три шага.',
     windowsGuide: 'Настройка беты для Windows',
     fedoraGuide: 'Настройка Fedora',
+    send: [
+      { keys: 'Enter', result: 'Отправит текст' },
+      { keys: 'Ctrl + Enter', result: 'Добавит снимок' },
+    ],
     steps: [
       { title: 'Скачайте и откройте', description: 'Закройте запущенную копию SC. В Windows запустите установщик или портативную сборку. В Fedora установите RPM через DNF.' },
       { title: 'Подключите провайдера', description: 'При первом запуске выберите сервис, введите API-ключ и нажмите Save. Если Fedora запросит доступ к хранилищу ключей, разблокируйте его.' },
@@ -194,6 +224,7 @@ const ru: Copy = {
       { question: 'Будет ли панель видна при записи экрана?', answer: 'В Windows исключение панели из захвата зависит от программы записи или демонстрации экрана. В тестовой записи всего монитора через Edge проверенные окна бета-версии были скрыты. Значок в трее остаётся видимым. В Fedora панели могут попасть в запись или трансляцию.' },
       { question: 'Можно ли выбрать способ обработки снимка?', answer: 'В Settings → Models & API бета-версий режим Thorough находит и извлекает вопрос, а Direct screenshot отправляет весь снимок модели с поддержкой изображений. В стабильной версии также есть Balanced, а Direct работает с DeepSeek Flash.' },
       { question: 'Есть ли версия для Linux?', answer: 'Бета-версия доступна в виде RPM для Fedora 44 x86-64 с KDE Plasma или Hyprland на Wayland. Для Hyprland настройте портал демонстрации экрана и GNOME Keyring по руководству для Fedora.' },
+      { question: 'На каких языках можно работать с SC?', answer: 'Меню и настройки SC на английском. Вопрос можно ввести на русском или другом языке: в режиме Default SC просит модель ответить на языке вопроса. Для перевода на английский есть отдельный режим Translate to English.' },
       { question: 'SC бесплатный и с открытым кодом?', answer: 'Да. SC можно скачать бесплатно, а его код опубликован на GitHub под лицензией MIT. Платить нужно только провайдеру за использование API. Мы рады участию: руководство для участников объясняет, с чего начать, а задачи с меткой good first issue подойдут для первого вклада.' },
       { question: 'Где найти помощь или сообщить об ошибке?', answer: 'В руководствах описаны выбор моделей и распространённые проблемы с сетью. При ошибке запроса укажите диагностический код и ID отчёта из панели в обращении на GitHub. Удалите из обращения API-ключи и личные данные с экрана.' },
     ],
@@ -203,17 +234,17 @@ const ru: Copy = {
     description: 'Выберите сборку для своей системы. Понадобятся интернет и ваш API-ключ.',
     stable: {
       title: 'Стабильная версия для Windows',
-      description: 'Портативная сборка x64 со встроенной средой выполнения. Запустите EXE напрямую или извлеките его из ZIP-архива.',
+      description: 'Предыдущая версия приложения на C#: портативная сборка x64 со встроенной средой выполнения. Делает снимок экрана при каждом вопросе, в том числе введённом вручную.',
       button: 'Скачать стабильный EXE',
     },
     windowsBeta: {
       title: 'Бета для Windows',
-      description: 'Для Windows 11 x64. Установщик работает без прав администратора. Установленную версию можно обновить в Settings → Updates. Портативные сборки обновляются вручную. Windows может предупредить об отсутствии цифровой подписи.',
+      description: 'Переписанное приложение для Windows 11 x64. Устанавливается без прав администратора и обновляется в Settings → Updates. Портативные сборки обновляются вручную. У файлов нет цифровой подписи, поэтому Windows может предупредить о неизвестном издателе.',
       button: 'Скачать установщик беты',
     },
     fedoraBeta: {
       title: 'Бета для Fedora',
-      description: 'Для Fedora 44 x86-64 с KDE Plasma или Hyprland на Wayland. Сверьте контрольную сумму RPM и следуйте руководству для Fedora.',
+      description: 'Переписанное приложение для Fedora 44 x86-64 с KDE Plasma или Hyprland на Wayland. Сохраните RPM и файл контрольных сумм в одну папку и выполните в ней команды ниже. Для Hyprland сначала откройте руководство по настройке.',
       button: 'Скачать RPM для Fedora',
     },
     zip: 'Портативный ZIP',
@@ -221,7 +252,10 @@ const ru: Copy = {
     checksums: 'Контрольные суммы SHA-256',
     notes: 'Описание релиза',
     stableGuide: 'Настройка стабильной версии',
+    released: 'Выпущено {date}',
+    install: { label: 'Команды для проверки и установки RPM', copy: 'Скопировать команды', copied: 'Команды скопированы', failed: 'Не удалось скопировать. Выделите команды и скопируйте их вручную.' },
   },
+  notFound: { title: 'Страница не найдена', description: 'По этому адресу ничего нет. На главной странице есть загрузки, инструкции и ответы на частые вопросы.', home: 'Перейти на главную' },
   footer: { description: 'Больше ясности там, где вы сейчас.', issue: 'Сообщить об ошибке', contribute: 'Участвовать', license: 'Лицензия MIT', madeBy: 'Создал Ziyadin', top: 'Наверх' },
 };
 

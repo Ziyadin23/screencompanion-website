@@ -1,0 +1,24 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Header from '../components/Header.astro';
+import { content, localPath, type Locale } from '../i18n/content';
+// GitHub Pages serves this one file for every unknown address, in either language.
+const locales: Locale[] = ['en', 'ru'];
+const { notFound } = content.en;
+---
+<SiteLayout locale="en" title={`${notFound.title} — ScreenCompanion`} description={notFound.description} indexed={false}>
+  <div class="site-frame">
+    <Header locale="en" home={localPath('en')} />
+    <main id="main" class="not-found" tabindex="-1">
+      {locales.map((locale, index) => {
+        const copy = content[locale].notFound;
+        const Heading = index === 0 ? 'h1' : 'h2';
+        return <section lang={locale} aria-labelledby={`not-found-${locale}`}>
+          <Heading id={`not-found-${locale}`}>{copy.title}</Heading>
+          <p>{copy.description}</p>
+          <a class="button button--black" href={localPath(locale)}>{copy.home}</a>
+        </section>;
+      })}
+    </main>
+  </div>
+</SiteLayout>
