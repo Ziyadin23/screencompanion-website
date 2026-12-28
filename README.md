@@ -1,6 +1,6 @@
 # ScreenCompanion website
 
-A static English/Russian landing website for [ScreenCompanion](https://github.com/Ziyadin23/ScreenCompanion). Built with Astro, TypeScript, custom CSS, and self-hosted Manrope. Large cyan, blush, yellow, and ink color fields carry the product story, with a working shortcut demonstration and readable interface previews.
+A static English/Russian landing website for [ScreenCompanion](https://github.com/Ziyadin23/ScreenCompanion). Built with Astro, TypeScript, custom CSS, and self-hosted Manrope. Large cyan, blush, yellow, and ink color fields carry the product story, with a working shortcut demonstration and screenshots of the real app.
 
 ## Local development
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open **http://localhost:4321/** for English or **http://localhost:4321/ru/** for Russian. Add `-- --port 3000` to choose a different port.
+Open **http://localhost:4321/** for English or **http://localhost:4321/ru/** for Russian. Add `-- --port 3000` to choose a different port. The server listens on this computer only. To test from a phone on a network you trust, add `-- --host`.
 
 ## Build and verify
 
@@ -20,25 +20,27 @@ npm run verify
 npm run preview
 ```
 
-`verify` checks Astro/TypeScript, builds both pages into `dist/`, and runs the generated-site tests. The tests check localized metadata and navigation, internal anchors and assets, download consistency, accessible names, and the mobile menu's close behavior. They use a DOM implementation, not a visual browser renderer.
+`verify` checks Astro/TypeScript, builds both pages and the 404 page into `dist/`, and runs the generated-site tests. The tests check localized metadata and navigation, internal anchors and assets, download consistency, screenshots, sharing images, accessible names, and the mobile menu's close behavior. They use a DOM implementation, not a visual browser renderer.
 
 When reviewing visually, check English and Russian at 1440px, 1024px, 768px, 390px, and 320px widths. Check long Russian headings, keyboard focus, mobile menu navigation and Escape, native FAQ disclosure controls, and reduced-motion behavior.
 
 ## Content and releases
 
 - `src/i18n/content.ts` contains matching, typed English and Russian copy. `/` serves English and `/ru/` serves Russian. Language selection uses ordinary links and works without JavaScript.
-- `src/data/product.ts` contains the release versions, asset links, documentation and provider names. The [published releases](https://github.com/Ziyadin23/ScreenCompanion/releases) were checked on 2026-12-08; no newer release has been published since 2026-11-29. The unpublished local candidate (0.5.0-beta.25) is intentionally not offered.
+- `src/data/product.ts` contains the release versions, dates, download sizes, asset links, documentation and provider names. The [published releases](https://github.com/Ziyadin23/ScreenCompanion/releases) were checked on 2026-12-28; no newer release has been published since 2026-11-29. The unpublished local candidate (0.5.0-beta.25) is intentionally not offered.
   - **Windows stable v0.4.14** offers a portable EXE and ZIP.
   - **Windows beta v0.5.0-beta.16** targets Windows 11 x64 and offers a per-user installer, standalone EXE and portable ZIP.
   - **Fedora beta v0.5.0-beta.23** offers an x86-64 RPM for Fedora 44 on KDE Plasma or Hyprland with Wayland, along with checksums and the Fedora setup guide.
   - Community links (Discussions, contributing guide, MIT license) also live in `product.ts`.
 - `src/styles/global.css` defines the visual tokens, responsive layout, focus states, and reduced-motion support.
 - `src/components/ProductDemo.astro` and `src/data/demo.ts` provide three localized, deterministic examples. The preview button, Enter, and Ctrl + Alt + Space while focused in the preview cycle the examples. It makes no API calls and works with a static first example when JavaScript is disabled.
-- `src/components/FeaturePreview.astro` shows illustrative answer, question, and panel settings fragments. These are original HTML previews, not screenshots of the shipped application. The example font size, transparency, and provider are illustrative settings, not asserted defaults.
+- `src/components/AppScreen.astro` shows screenshots of the released app from `src/assets/app/`. They come from the `fedora-v0.5.0-beta.23` tag of the application repository, built with its offline browser preview (`desktop/vite.preview.config.ts`) and captured at 2.5× scale. The interface is unmodified. The questions and answers in it are example content, and no provider was contacted. Settings and Setup are the same in both languages because the app's interface is English. Capture them again when a new release changes the interface.
+- `docs/social-card.html` is the source of the link-preview images `public/social-en.png` and `public/social-ru.png`. Its header comment explains how to capture them.
+- `src/pages/404.astro` is the bilingual page GitHub Pages shows for unknown addresses.
 
 The website does not collect API keys, capture screens, make AI requests, or store visitor data. The FAQ explains the desktop application's provider and data-processing requirements.
 
-The header/footer logo, browser icon, 180px touch icon and 512px link-preview image use the approved SC artwork from the application repository's `assets/brand/sc-icon.png` (master SHA-256 `014622a39d81ee6466668a4a5e5d7432e1ec7047b90bd22ca5ff88f4d0695ebf`). The `public/sc-icon-*` PNGs and `public/sc-icon.ico` are size exports of that artwork. Both languages use the configured deployment base path for these assets. Update the exports together when the approved master changes.
+The header/footer logo, browser icon, 180px touch icon and 512px structured-data image use the approved SC artwork from the application repository's `assets/brand/sc-icon.png` (master SHA-256 `014622a39d81ee6466668a4a5e5d7432e1ec7047b90bd22ca5ff88f4d0695ebf`). The `public/sc-icon-*` PNGs and `public/sc-icon.ico` are size exports of that artwork. The `.ico` holds the 16, 32 and 48px sizes. Both languages use the configured deployment base path for these assets. Update the exports together when the approved master changes.
 
 ## Hosting
 

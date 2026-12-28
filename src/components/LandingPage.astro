@@ -3,23 +3,32 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import Header from './Header.astro';
 import Icon from './Icon.astro';
 import ProductDemo from './ProductDemo.astro';
-import FeaturePreview from './FeaturePreview.astro';
+import AppScreen from './AppScreen.astro';
 import { content, type Locale } from '../i18n/content';
 import { product } from '../data/product';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const copy = content[locale];
 const icon = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}sc-icon-180.png`;
-const previews = ['answer', 'question', 'settings'] as const;
+const screens = ['answer', 'question', 'settings'] as const;
 const ru = locale === 'ru';
 const privacyFacts = ru
   ? [['История снимков и ответов', 'Отсутствует'], ['Ключи и настройки', 'Зашифрованы'], ['Обработка запросов', 'Ваш провайдер']]
   : [['Screenshot and answer history', 'None'], ['Keys and settings', 'Encrypted'], ['Request processing', 'Your provider']];
 const { stable, windowsBeta, fedoraBeta } = product;
+const [noteBefore, noteAfter] = copy.features.note.split('{version}');
 const download = copy.download;
+const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
+const sizeFormat = new Intl.NumberFormat(locale, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 0 });
+const releaseFacts = ({ released, bytes }: { released: string; bytes: number }) => ({
+  released,
+  releasedText: download.released.replace('{date}', dateFormat.format(new Date(released))),
+  size: sizeFormat.format(bytes / 1e6),
+});
 const editions = [
   {
     ...download.stable,
+    ...releaseFacts(stable),
     version: stable.version,
     href: stable.exe,
     links: [
@@ -30,17 +39,21 @@ const editions = [
   },
   {
     ...download.windowsBeta,
+    ...releaseFacts(windowsBeta),
     version: windowsBeta.version,
     href: windowsBeta.installer,
     links: [
       [windowsBeta.zip, download.zip],
       [windowsBeta.exe, download.exe],
+      [windowsBeta.checksums, download.checksums],
       [windowsBeta.notes, download.notes],
       [`${windowsBeta.guide}#setup-and-migration`, copy.how.windowsGuide],
     ],
   },
   {
     ...download.fedoraBeta,
+    ...releaseFacts(fedoraBeta),
+    install: fedoraBeta.install.join('\n'),
     version: fedoraBeta.version,
     href: fedoraBeta.rpm,
     links: [
@@ -69,12 +82,12 @@ const editions = [
       </section>
 
       <section class="features section-pad" id="features" aria-labelledby="features-title">
-        <div class="features-intro"><h2 id="features-title" data-reveal>{copy.features.title}</h2><p data-reveal>{copy.features.description}</p></div>
+        <div class="features-intro"><h2 id="features-title" data-reveal>{copy.features.title}</h2><p data-reveal>{copy.features.description}</p><p class="screens-note" data-reveal>{noteBefore}<span class="nowrap">{fedoraBeta.version}</span>{noteAfter}</p></div>
         <div class="feature-list">
           {copy.features.items.map((feature, index) => <article class="feature-item">
             <h3 data-reveal>{feature.title}</h3>
             <p data-reveal>{feature.description}</p>
-            <div class="feature-media" data-reveal="media"><FeaturePreview locale={locale} kind={previews[index]} /></div>
+            <div class:list={['feature-media', `feature-media--${screens[index]}`]} data-reveal="media"><AppScreen locale={locale} name={screens[index]} /></div>
           </article>)}
         </div>
       </section>
@@ -90,8 +103,8 @@ const editions = [
           {copy.how.steps.map((step, index) => <li>
             <div class:list={['setup-visual', `setup-visual--${index}`]} data-reveal="media">
               {index === 0 && <div class="download-file"><Icon name="download" size={40} /><span>SC</span><span class="file-detail">EXE · RPM</span></div>}
-              {index === 1 && <div class="setup-provider" data-ui><div class="preview-toolbar"><Icon name="sliders" size={18} /><span>Models & API</span></div><div class="setup-provider-content"><span>{ru ? 'Провайдер' : 'Provider'}</span><strong>OpenAI</strong><span>{ru ? 'Ваш API-ключ' : 'Your API key'}</span><span class="example-api-key" aria-label={ru ? 'Скрытый пример ключа' : 'Masked example key'}>••••••••••••</span></div></div>}
-              {index === 2 && <div class="setup-shortcut"><span class="app-monogram" aria-hidden="true">SC</span><p>{ru ? 'Вопрос' : 'Question'}</p><span class="shortcut-key">Enter<Icon name="external" size={26} /></span></div>}
+              {index === 1 && <AppScreen locale={locale} name="setup" />}
+              {index === 2 && <dl class="setup-keys">{copy.how.send.map(({ keys, result }) => <div><dt><kbd>{keys}</kbd></dt><dd>{result}</dd></div>)}</dl>}
             </div>
             <h3 data-reveal>{step.title}</h3><p data-reveal>{step.description}</p>
           </li>)}
@@ -119,13 +132,22 @@ const editions = [
         </div>
         <div class="release-list">
           {editions.map(edition => <article class="download-release" data-reveal>
-            <h3>{edition.title} <span class="release-version">{edition.version}</span></h3>
-            <p>{edition.description}</p>
-            <div class="download-actions">
-              <a class="button button--cyan" href={edition.href}><Icon name="download" size={18} /><span>{edition.button}</span></a>
-              <div class="download-secondary">
-                {edition.links.map(([href, label]) => <a href={href}>{label}</a>)}
+            <div class="release-summary">
+              <h3>{edition.title} <span class="release-version">{edition.version}</span></h3>
+              <p class="release-facts"><time datetime={edition.released}>{edition.releasedText}</time></p>
+            </div>
+            <div class="release-body">
+              <p class="release-description">{edition.description}</p>
+              <div class="download-actions">
+                <a class="button button--cyan" href={edition.href}><Icon name="download" size={18} /><span>{edition.button}</span><span class="button-size">{edition.size}</span></a>
+                <div class="download-secondary">
+                  {edition.links.map(([href, label]) => <a href={href}>{label}</a>)}
+                </div>
               </div>
+              {'install' in edition && <div class="install" data-copy>
+                <pre tabindex="0" role="region" aria-label={download.install.label}><code data-copy-text>{edition.install}</code></pre>
+                <div class="install-actions"><button class="button button--paper" type="button" data-copy-trigger hidden><Icon name="copy" size={18} /><span>{download.install.copy}</span></button><span role="status" data-copy-status data-copied={download.install.copied} data-failed={download.install.failed}></span></div>
+              </div>}
             </div>
           </article>)}
         </div>

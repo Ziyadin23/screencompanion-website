@@ -38,7 +38,7 @@ for (const locale of ['en', 'ru']) {
     assert.match(document.querySelector('.hero-note').textContent, locale === 'ru' ? /API-ключ/ : /API key/);
     assert.equal(document.querySelectorAll('.feature-item').length, 3);
     assert.equal(document.querySelectorAll('.steps > li').length, 3);
-    assert.equal(document.querySelectorAll('.faq-item').length, 9);
+    assert.equal(document.querySelectorAll('.faq-item').length, 10);
   });
 
   test(`${locale}: language links work independently of JavaScript`, async () => {
@@ -87,9 +87,46 @@ for (const locale of ['en', 'ru']) {
     assert.ok(document.querySelector(`link[rel="icon"][href="${base}sc-icon-32.png"]`));
     assert.ok(document.querySelector(`link[rel="icon"][href="${base}sc-icon.ico"]`));
     const sharing = document.querySelector('meta[property="og:image"]').content;
-    assert.equal(new URL(sharing, url).pathname, `${base}sc-icon-512.png`);
+    assert.equal(new URL(sharing, url).pathname, `${base}social-${locale}.png`);
+    assert.equal(document.querySelector('meta[name="twitter:card"]').content, 'summary_large_image');
     assert.equal(document.querySelector('meta[name="twitter:image"]').content, sharing);
-    assert.ok((await stat(outputFile(new URL(sharing, url)))).isFile());
+    // PNG stores its width and height as big-endian integers at bytes 16 and 20.
+    const png = await readFile(outputFile(new URL(sharing, url)));
+    assert.equal(png.readUInt32BE(16), Number(document.querySelector('meta[property="og:image:width"]').content));
+    assert.equal(png.readUInt32BE(20), Number(document.querySelector('meta[property="og:image:height"]').content));
+
+    const app = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
+    assert.equal(app['@type'], 'SoftwareApplication');
+    assert.ok((await stat(outputFile(new URL(app.image, url)))).isFile());
+  });
+
+  test(`${locale}: app screens are described and every size they offer exists`, async () => {
+    const { document, url } = await loadPage(locale);
+    const screens = [...document.querySelectorAll('.app-screen')];
+    assert.equal(screens.length, 4);
+    for (const screen of screens) {
+      const image = screen.querySelector('img');
+      assert.ok(image.getAttribute('alt').length > 30);
+      assert.ok(image.getAttribute('width') && image.getAttribute('height'), 'Reserve space before the image loads');
+      for (const source of screen.querySelectorAll('source, img')) {
+        for (const candidate of source.getAttribute('srcset').split(',')) {
+          const file = outputFile(new URL(candidate.trim().split(' ')[0], url));
+          assert.ok((await stat(file)).isFile(), `Missing screen ${candidate}`);
+        }
+      }
+    }
+  });
+
+  test(`${locale}: example text in another language is marked`, async () => {
+    const { document } = await loadPage(locale);
+    const examples = JSON.parse(document.querySelector('[data-demo]').dataset.examples);
+    const cyrillic = /[а-яё]/i;
+    for (const { content, contentLang = locale, answer, answerLang = locale } of examples) {
+      for (const [text, lang] of [[content, contentLang], [answer, answerLang]]) {
+        if (cyrillic.test(text)) assert.equal(lang, 'ru');
+        else if (/[a-z]{3}/i.test(text) && !/[=(]/.test(text)) assert.equal(lang, 'en');
+      }
+    }
   });
 
   test(`${locale}: shared download navigation leads to the published assets for each edition`, async () => {
@@ -110,7 +147,7 @@ for (const locale of ['en', 'ru']) {
       {
         version: 'v0.5.0-beta.16',
         tag: 'v0.5.0-beta.16',
-        assets: ['SC-Setup-v0.5.0-beta.16.exe', 'SC-v0.5.0-beta.16.zip', 'SC-v0.5.0-beta.16.exe'],
+        assets: ['SC-Setup-v0.5.0-beta.16.exe', 'SC-v0.5.0-beta.16.zip', 'SC-v0.5.0-beta.16.exe', 'SHA256SUMS.txt'],
         guide: 'v0.5.0-beta.16/docs/USER_GUIDE.md#setup-and-migration',
       },
       {
@@ -132,13 +169,17 @@ for (const locale of ['en', 'ru']) {
         `${repository}/blob/${guide}`,
       ]);
     }
-    assert.match(editions[1].querySelector('p').textContent, /Windows 11 x64/);
-    assert.match(editions[2].querySelector('p').textContent, /Fedora 44 x86-64.*KDE Plasma.*Hyprland.*Wayland/);
+    assert.deepEqual(editions.map(edition => edition.querySelector('time').getAttribute('datetime')), ['2026-10-23', '2026-11-22', '2026-11-29']);
+    for (const edition of editions) assert.match(edition.querySelector('.button-size').textContent, /^\d+\s(MB|МБ)$/);
+    const install = editions[2].querySelector('[data-copy-text]').textContent;
+    for (const asset of published[2].assets) assert.ok(install.includes(asset), `Install commands should use ${asset}`);
+    assert.match(editions[1].querySelector('.release-description').textContent, /Windows 11 x64/);
+    assert.match(editions[2].querySelector('.release-description').textContent, /Fedora 44 x86-64.*KDE Plasma.*Hyprland.*Wayland/);
   });
 
   test(`${locale}: accessible controls, illustrations, and section names`, async () => {
     const { document } = await loadPage(locale);
-    for (const element of document.querySelectorAll('a, summary')) {
+    for (const element of document.querySelectorAll('a, button, summary')) {
       assert.ok((element.getAttribute('aria-label') || element.textContent).trim(), 'Every control needs an accessible name');
     }
     for (const section of document.querySelectorAll('section')) {
@@ -174,6 +215,19 @@ for (const locale of ['en', 'ru']) {
     assert.equal(document.querySelectorAll('form, input, iframe').length, 0);
   });
 }
+
+test('the 404 page leads back to both languages and stays out of search', async () => {
+  const { document } = parseHTML(await readFile(path.join(root, '404.html'), 'utf8'));
+  assert.equal(document.querySelector('meta[name="robots"]').content, 'noindex');
+  assert.equal(document.querySelector('link[rel="canonical"]'), null);
+  assert.deepEqual([...document.querySelectorAll('main a')].map(link => link.getAttribute('href')), [base, `${base}ru/`]);
+  // Unknown addresses can be at any depth, so every link has to start at the site root.
+  for (const link of document.querySelectorAll('header a')) assert.match(link.getAttribute('href'), /^(\/|https:)/);
+  const home = (await loadPage('en')).document;
+  for (const link of document.querySelectorAll('header a[href*="#"]')) {
+    assert.ok(home.getElementById(link.getAttribute('href').split('#')[1]), `Missing home section ${link.getAttribute('href')}`);
+  }
+});
 
 test('the mobile menu closes on navigation, Escape, outside click, and desktop resize', async () => {
   const { document, window, url } = await loadPage('en');
