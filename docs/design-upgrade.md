@@ -100,3 +100,17 @@ This update replaces some choices described above. The sections above remain as 
 - **Sharing and search.** Each language has a 1200 × 630 link-preview image. The pages include `SoftwareApplication` structured data and preload the fonts they use.
 
 Checks in Chromium covered both languages at 1440, 1024, 768, 390 and 320px, keyboard focus at every stop, JavaScript disabled, 200% text size, and an axe-core audit with no violations. Safari, Firefox, physical devices and screen readers were not tested.
+
+## Update, 2 January 2027
+
+This update replaces the cyan, blush and yellow chapters, Manrope and the earlier logo. The sections above remain as the record of the earlier versions.
+
+- **One idea.** The SC mark is one С, cut at the middle, with its lower half moved to the side. The page repeats that shape: questions sit in a blue slab on the left, answers in an ink slab moved to the right. The gap between the slabs is half the step, as in the mark.
+- **Color and type.** Ink, paper and the app's own blue are the only colors, with one gray for quiet tiles. Onest replaces Manrope because its Cyrillic and Latin share one design.
+- **Headings.** The second line of every section heading moves to the side. Both languages use the same pattern.
+- **Motion.** The answer slab starts under the question and moves to its place once. The header mark closes into one С on hover. Visitors who ask for reduced motion, and keyboard users, see the finished state.
+- **Demo.** Both slabs keep one height for all three examples, so the page no longer moves when the example changes. The caption no longer names the type of example.
+- **Enlarged text.** Breakpoints are in `em`, so larger browser text switches to the narrower layout. At 150% and 200% text size there is no sideways scrolling from 360px up.
+- **App pictures.** The Settings and Setup pictures end below the window header, because v0.5.0-beta.23 still shows the earlier icon. Replace them when a release has the new one.
+
+Checks in Chromium covered both languages and the 404 page at 1440, 1280, 1024, 768, 390 and 320px: sideways overflow, slab height for every example, page errors and an axe-core audit with no violations. Separate checks covered the phone menu, keyboard focus, JavaScript disabled, reduced motion and 150% and 200% text size. Safari, Firefox, physical devices and screen readers were not tested.

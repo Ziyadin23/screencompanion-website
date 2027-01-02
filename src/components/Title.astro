@@ -1,0 +1,6 @@
+---
+// A heading in two lines. The second line moves to the side like the lower half of the mark.
+interface Props { id: string; text: string }
+const { id, text } = Astro.props;
+---
+<h2 id={id} data-reveal>{text.split('\n').map(line => <span>{line} </span>)}</h2>
