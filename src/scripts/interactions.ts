@@ -17,12 +17,11 @@ if (typeof window.requestAnimationFrame === 'function') {
     const question = demo.querySelector<HTMLElement>('[data-question]');
     const answer = demo.querySelector<HTMLElement>('[data-answer]');
     const explanation = demo.querySelector<HTMLElement>('[data-explanation]');
-    const label = demo.querySelector<HTMLElement>('[data-example]');
-    const pane = demo.querySelector<HTMLElement>('.answer-content');
+    const pane = demo.querySelector<HTMLElement>('[data-answer-content]');
     let current = 0;
     let animation: Animation | undefined;
 
-    if (trigger && prompt && question && answer && explanation && label && pane && examples.length) {
+    if (trigger && prompt && question && answer && explanation && pane && examples.length) {
       trigger.hidden = false;
       const setText = (element: HTMLElement, text: string, lang?: string) => {
         element.textContent = text;
@@ -38,7 +37,6 @@ if (typeof window.requestAnimationFrame === 'function') {
         setText(answer, next.answer, next.answerLang);
         answer.classList.toggle('demo-answer--words', current === 2);
         explanation.textContent = next.explanation;
-        label.textContent = next.name;
         animation?.cancel();
         if (canAnimate()) {
           animation = pane.animate(

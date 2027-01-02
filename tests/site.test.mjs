@@ -33,7 +33,7 @@ for (const locale of ['en', 'ru']) {
     assert.ok(document.querySelector('meta[name="description"]').content.length > 60);
     assert.equal(document.querySelector('meta[property="og:title"]').content, document.title);
     const title = document.querySelector('h1').textContent;
-    assert.match(title, locale === 'ru' ? /Вопрос.*Ответ/s : /Answers.*screen/s);
+    assert.match(title, locale === 'ru' ? /Вопрос.*Ответ/s : /Question.*screen.*Answer/s);
     assert.match(document.querySelector('.hero-note').textContent, /Windows and Fedora 44|Windows и Fedora 44/);
     assert.match(document.querySelector('.hero-note').textContent, locale === 'ru' ? /API-ключ/ : /API key/);
     assert.equal(document.querySelectorAll('.feature-item').length, 3);
@@ -77,14 +77,13 @@ for (const locale of ['en', 'ru']) {
 
   test(`${locale}: approved branding assets and sharing metadata resolve below the base path`, async () => {
     const { document, url } = await loadPage(locale);
-    for (const selector of ['.brand img', '.footer-wordmark img']) {
-      const image = document.querySelector(selector);
-      assert.equal(image.getAttribute('alt'), '');
-      assert.equal(image.getAttribute('src'), `${base}sc-icon-180.png`);
-      assert.ok((await stat(outputFile(new URL(image.getAttribute('src'), url)))).isFile());
+    for (const selector of ['.brand .mark', '.footer-wordmark .mark']) {
+      const mark = document.querySelector(selector);
+      assert.equal(mark.getAttribute('aria-hidden'), 'true');
+      assert.equal(mark.querySelectorAll('path').length, 2, 'The mark is one С in two halves');
     }
     assert.equal(document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'), `${base}sc-icon-180.png`);
-    assert.ok(document.querySelector(`link[rel="icon"][href="${base}sc-icon-32.png"]`));
+    assert.ok(document.querySelector(`link[rel="icon"][href="${base}sc-mark.svg"]`));
     assert.ok(document.querySelector(`link[rel="icon"][href="${base}sc-icon.ico"]`));
     const sharing = document.querySelector('meta[property="og:image"]').content;
     assert.equal(new URL(sharing, url).pathname, `${base}social-${locale}.png`);

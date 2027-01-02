@@ -45,7 +45,7 @@ const en: Copy = {
   skip: 'Skip to content',
   nav: { label: 'Main navigation', mobile: 'Mobile navigation', footer: 'Footer navigation', menu: 'Menu', language: 'Language', features: 'Features', how: 'How it works', faq: 'FAQ', download: 'Download', github: 'View GitHub repository' },
   hero: {
-    title: ['Answers from', 'your screen.'],
+    title: ['Question\non screen.', 'Answer\nbeside it.'],
     description: 'Ask about what’s on your screen or type your own question. ScreenCompanion shows AI answers in a compact desktop panel.',
     download: 'Get ScreenCompanion',
     how: 'See how it works',
@@ -82,7 +82,7 @@ const en: Copy = {
     note: 'Bring your own API key. Provider usage charges may apply.',
   },
   how: {
-    title: 'Up and running.',
+    title: 'Up and\nrunning.',
     description: 'Set up the Windows or Fedora beta in three steps.',
     windowsGuide: 'Windows beta setup',
     fedoraGuide: 'Fedora setup',
@@ -97,12 +97,12 @@ const en: Copy = {
     ],
   },
   privacy: {
-    title: 'Clear boundaries.',
+    title: 'Clear\nboundaries.',
     description: 'SC sends your questions and any screen content they include to your chosen provider. Its retention policy applies. SC encrypts your keys and settings using your Windows account or your Fedora desktop keyring.',
     link: 'Read about privacy',
   },
   faq: {
-    title: 'Good questions.',
+    title: 'Good\nquestions.',
     description: 'The useful details, before you get started.',
     help: 'Something else? Ask in GitHub Discussions',
     items: [
@@ -119,7 +119,7 @@ const en: Copy = {
     ],
   },
   download: {
-    title: 'Download SC',
+    title: 'Download\nSC',
     description: 'Choose a build for your system. You’ll need an internet connection and your own API key.',
     stable: {
       title: 'Windows stable',
@@ -156,7 +156,7 @@ const ru: Copy = {
   skip: 'Перейти к содержимому',
   nav: { label: 'Основная навигация', mobile: 'Мобильная навигация', footer: 'Навигация в подвале', menu: 'Меню', language: 'Язык', features: 'Возможности', how: 'Как это работает', faq: 'Вопросы', download: 'Скачать', github: 'Открыть репозиторий на GitHub' },
   hero: {
-    title: ['Вопрос на ПК?', 'Ответ рядом.'],
+    title: ['Вопрос\nна экране.', 'Ответ\nсбоку.'],
     description: 'Спросите о том, что видите на экране, или введите свой вопрос. ScreenCompanion покажет ответ ИИ в компактной панели.',
     download: 'Скачать ScreenCompanion',
     how: 'Как это работает',
@@ -193,7 +193,7 @@ const ru: Copy = {
     note: 'Нужен ваш API-ключ. Провайдер может взимать плату за запросы.',
   },
   how: {
-    title: 'Начните с вопроса.',
+    title: 'Начните\nс вопроса.',
     description: 'Настройте бета-версию для Windows или Fedora в три шага.',
     windowsGuide: 'Настройка беты для Windows',
     fedoraGuide: 'Настройка Fedora',
@@ -208,12 +208,12 @@ const ru: Copy = {
     ],
   },
   privacy: {
-    title: 'Понятные границы.',
+    title: 'Понятные\nграницы.',
     description: 'SC отправляет вопросы и добавленные к ним снимки выбранному провайдеру. Действуют его правила хранения данных. SC шифрует ключи и настройки с помощью учётной записи Windows или хранилища ключей рабочего стола Fedora.',
     link: 'Подробнее о конфиденциальности',
   },
   faq: {
-    title: 'Частые вопросы.',
+    title: 'Частые\nвопросы.',
     description: 'Полезные подробности перед первым запуском.',
     help: 'Остались вопросы? Спросите в GitHub Discussions',
     items: [
@@ -230,7 +230,7 @@ const ru: Copy = {
     ],
   },
   download: {
-    title: 'Скачать SC',
+    title: 'Скачать\nSC',
     description: 'Выберите сборку для своей системы. Понадобятся интернет и ваш API-ключ.',
     stable: {
       title: 'Стабильная версия для Windows',

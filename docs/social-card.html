@@ -3,24 +3,26 @@
 <html lang="en">
 <meta charset="utf-8" />
 <title>Social card</title>
-<link rel="stylesheet" href="../node_modules/@fontsource-variable/manrope/index.css" />
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/onest/index.css" />
 <style>
+  /* The cut of the mark lies on the edges of the two slabs: 24 + 4 + 24 units of 9px, moved by 8 units. */
   * { box-sizing: border-box; margin: 0; }
-  body { position: relative; width: 1200px; height: 630px; overflow: hidden; color: #111; background: #08b6d8; font-family: 'Manrope Variable', sans-serif; }
-  .brand { position: absolute; top: 56px; left: 56px; display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 750; letter-spacing: -.03em; }
-  h1 { position: absolute; top: 172px; left: 56px; font-size: 76px; font-weight: 550; line-height: 1.04; letter-spacing: -.04em; white-space: pre; }
-  p { position: absolute; bottom: 56px; left: 56px; font-size: 26px; font-weight: 550; }
-  .stage { position: absolute; inset: 56px 0 0 600px; background: #e4bcb6; clip-path: polygon(56px 0, 100% 0, 100% 100%, 0 100%, 0 56px); }
-  .stage img { position: absolute; top: 152px; left: 40px; width: 520px; }
+  body { position: relative; width: 1200px; height: 630px; overflow: hidden; color: #17181b; background: #f9f9f7; font-family: 'Onest Variable', sans-serif; }
+  .slab { position: absolute; display: flex; flex-direction: column; justify-content: space-between; width: 1128px; height: 297px; padding: 38px 56px 32px; }
+  .slab--question { top: 0; left: 0; background: #9ab9ed; }
+  .slab--answer { right: 0; bottom: 0; color: #f9f9f7; background: #17181b; }
+  .slab p { font-size: 28px; font-weight: 600; line-height: 1; letter-spacing: -.025em; }
+  .slab h2 { margin-left: -4px; font-size: 88px; font-weight: 700; line-height: .98; letter-spacing: -.045em; white-space: pre; }
+  svg { position: absolute; top: 81px; left: 703px; }
 </style>
-<div class="brand"><img src="../public/sc-icon-180.png" width="52" height="52" alt="" />ScreenCompanion</div>
-<h1></h1>
-<p></p>
-<div class="stage"><img alt="" /></div>
+<div class="slab slab--question"><p>ScreenCompanion</p><h2></h2></div>
+<div class="slab slab--answer"><p></p><h2></h2></div>
+<svg width="441" height="468" viewBox="0 0 49 52"><path fill="#17181b" d="M0 24A24 24 0 0 1 40.971 7.029L32.485 15.515A12 12 0 0 0 12 24Z" /><path fill="#f9f9f7" d="M8 28A24 24 0 0 0 48.971 44.971L40.485 36.485A12 12 0 0 1 20 28Z" /></svg>
 <script>
   const ru = location.search === '?ru';
-  document.querySelector('h1').textContent = ru ? 'Вопрос на ПК?\nОтвет рядом.' : 'Answers from\nyour screen.';
-  document.querySelector('p').textContent = ru ? 'Windows и Fedora 44' : 'Windows and Fedora 44';
-  document.querySelector('.stage img').src = `../src/assets/app/answer-${ru ? 'ru' : 'en'}.png`;
+  const [question, answer] = document.querySelectorAll('h2');
+  question.textContent = ru ? 'Вопрос\nна экране.' : 'Question\non screen.';
+  answer.textContent = ru ? 'Ответ\nсбоку.' : 'Answer\nbeside it.';
+  document.querySelectorAll('p')[1].textContent = ru ? 'Для Windows и Fedora 44' : 'For Windows and Fedora 44';
 </script>
 </html>

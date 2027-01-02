@@ -18,6 +18,6 @@ const narrow = name === 'settings'
   : undefined;
 ---
 <picture class:list={['app-screen', className]}>
-  {narrow && <source media="(max-width: 850px)" srcset={narrow.srcSet.attribute} sizes="(max-width: 600px) 80vw, 400px" type="image/webp" width="400" height="560" />}
-  <Image src={src} alt={content[locale].screens[name]} width={width} widths={widths} sizes={`(max-width: 600px) 85vw, ${width}px`} />
+  {narrow && <source media="(max-width: 53.125em)" srcset={narrow.srcSet.attribute} sizes="(max-width: 37.5em) 80vw, 400px" type="image/webp" width="400" height="503" />}
+  <Image src={src} alt={content[locale].screens[name]} width={width} widths={widths} sizes={`(max-width: 37.5em) 85vw, ${width}px`} />
 </picture>

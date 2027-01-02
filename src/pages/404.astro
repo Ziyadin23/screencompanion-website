@@ -13,10 +13,10 @@ const { notFound } = content.en;
       {locales.map((locale, index) => {
         const copy = content[locale].notFound;
         const Heading = index === 0 ? 'h1' : 'h2';
-        return <section lang={locale} aria-labelledby={`not-found-${locale}`}>
+        return <section class:list={['slab', index === 0 ? 'slab--question' : 'slab--answer']} lang={locale} aria-labelledby={`not-found-${locale}`}>
           <Heading id={`not-found-${locale}`}>{copy.title}</Heading>
           <p>{copy.description}</p>
-          <a class="button button--black" href={localPath(locale)}>{copy.home}</a>
+          <a class:list={['button', index === 0 ? 'button--ink' : 'button--blue']} href={localPath(locale)}>{copy.home}</a>
         </section>;
       })}
     </main>

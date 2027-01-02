@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+import { content, type Locale } from '../i18n/content';
+import { demonstrations } from '../data/demo';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const { hero } = content[locale];
+const demo = demonstrations[locale];
+const first = demo.examples[0];
+// Invisible copies of every example keep both slabs as tall as the longest one, so the page stays still.
+const code = (index: number) => index === 1 && 'demo-question--code';
+const words = (index: number) => index === 2 && 'demo-answer--words';
+---
+<section class="hero" aria-labelledby="hero-title" data-demo data-examples={JSON.stringify(demo.examples)}>
+  <div class="slab slab--question">
+    <h1 id="hero-title">{hero.title[0]} <span class="visually-hidden">{hero.title[1]}</span></h1>
+    <div class="demo">
+      <div class="demo-content" aria-live="polite" aria-atomic="true">
+        <p class="demo-label"><Icon name="capture" size={18} /><span>{demo.questionLabel}</span></p>
+        <div class="demo-example">
+          <div><p class="demo-prompt" data-prompt>{first.prompt}</p><p class="demo-question" lang={first.contentLang} data-question>{first.content}</p></div>
+          {demo.examples.map((example, index) => <div class="demo-room" aria-hidden="true"><p class="demo-prompt">{example.prompt}</p><p class:list={['demo-question', code(index)]}>{example.content}</p></div>)}
+        </div>
+      </div>
+      <button class="demo-trigger" type="button" data-demo-trigger hidden>
+        <span>{demo.action}</span>
+        <span class="shortcut-keys" aria-hidden="true"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Space</kbd></span>
+      </button>
+    </div>
+  </div>
+  <div class="slab slab--answer">
+    <p class="hero-line" aria-hidden="true">{hero.title[1]}</p>
+    <div class="demo">
+      <div class="demo-content" aria-live="polite" aria-atomic="true">
+        <p class="demo-label"><Mark height={18} /><span>{demo.answerLabel}</span></p>
+        <div class="demo-example">
+          <div data-answer-content><p class="demo-answer" lang={first.answerLang} data-answer>{first.answer}</p><p class="demo-explanation" data-explanation>{first.explanation}</p></div>
+          {demo.examples.map((example, index) => <div class="demo-room" aria-hidden="true"><p class:list={['demo-answer', words(index)]}>{example.answer}</p><p class="demo-explanation">{example.explanation}</p></div>)}
+        </div>
+      </div>
+      <p class="demo-caption">{demo.caption}</p>
+    </div>
+  </div>
+  <div class="hero-intro">
+    <p class="hero-description">{hero.description}</p>
+    <div>
+      <div class="hero-actions">
+        <a class="button button--ink" href="#download"><Icon name="download" size={19} /><span>{hero.download}</span></a>
+        <a class="text-link" href="#how-it-works">{hero.how}</a>
+      </div>
+      <p class="hero-note">{hero.note}</p>
+    </div>
+  </div>
+</section>

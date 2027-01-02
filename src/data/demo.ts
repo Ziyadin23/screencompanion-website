@@ -2,7 +2,6 @@ import type { Locale } from '../i18n/content';
 
 // `contentLang` and `answerLang` mark text that isn't in the page's own language.
 export interface DemoExample {
-  name: string;
   prompt: string;
   content: string;
   contentLang?: Locale;
@@ -26,9 +25,9 @@ export const demonstrations: Record<Locale, {
     action: 'Try the shortcut',
     caption: 'Interactive preview. Example answers, no screen capture.',
     examples: [
-      { name: 'Math example', prompt: 'Find the value of x', content: '2x + 6 = 14', answer: 'x = 4', explanation: 'Subtract 6 from both sides, then divide by 2.' },
-      { name: 'Code example', prompt: 'What does this return?', content: '[1, 2, 3].reduce((a, b) => a + b, 0)', answer: '6', explanation: 'The function adds each number to the running total: 1 + 2 + 3.' },
-      { name: 'Language example', prompt: 'Translate into English', content: 'Всё стало яснее.', contentLang: 'ru', answer: 'It’s all clearer now.', explanation: 'A little understanding, right where you need it.' },
+      { prompt: 'Find the value of x', content: '2x + 6 = 14', answer: 'x = 4', explanation: 'Subtract 6 from both sides, then divide by 2.' },
+      { prompt: 'What does this return?', content: '[1, 2, 3].reduce((a, b) => a + b, 0)', answer: '6', explanation: 'The function adds each number to the running total: 1\u00a0+\u00a02\u00a0+\u00a03.' },
+      { prompt: 'Translate into English', content: 'Всё стало яснее.', contentLang: 'ru', answer: 'It’s all clearer now.', explanation: 'A little understanding, right where you need it.' },
     ],
   },
   ru: {
@@ -37,9 +36,9 @@ export const demonstrations: Record<Locale, {
     action: 'Попробуйте сочетание',
     caption: 'Интерактивный пример. Готовые ответы, без захвата экрана.',
     examples: [
-      { name: 'Пример с математикой', prompt: 'Найдите значение x', content: '2x + 6 = 14', answer: 'x = 4', explanation: 'Вычтите 6 из обеих частей и разделите на 2.' },
-      { name: 'Пример с кодом', prompt: 'Что вернёт этот код?', content: '[1, 2, 3].reduce((a, b) => a + b, 0)', answer: '6', explanation: 'Функция складывает все числа: 1 + 2 + 3.' },
-      { name: 'Пример с переводом', prompt: 'Переведите на английский', content: 'Всё стало яснее.', answer: 'It’s all clearer now.', answerLang: 'en', explanation: 'Немного ясности там, где она нужна.' },
+      { prompt: 'Найдите значение x', content: '2x + 6 = 14', answer: 'x = 4', explanation: 'Вычтите 6 из обеих частей и разделите на 2.' },
+      { prompt: 'Что вернёт этот код?', content: '[1, 2, 3].reduce((a, b) => a + b, 0)', answer: '6', explanation: 'Функция складывает все числа: 1\u00a0+\u00a02\u00a0+\u00a03.' },
+      { prompt: 'Переведите на английский', content: 'Всё стало яснее.', answer: 'It’s all clearer now.', answerLang: 'en', explanation: 'Немного ясности там, где она нужна.' },
     ],
   },
 };
